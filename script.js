@@ -51,3 +51,67 @@ if (backToTop) {
   backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   updateBackToTop();
 }
+
+document.querySelectorAll("[data-gallery]").forEach((gallery) => {
+  const mainImage = gallery.querySelector("[data-gallery-main]");
+  const chip = gallery.querySelector("[data-gallery-chip]");
+  const zoomButton = mainImage ? mainImage.closest(".shot-zoom") : null;
+  if (!mainImage || !zoomButton) return;
+
+  const thumbs = gallery.querySelectorAll(".shot-thumb[data-gallery-src]");
+  thumbs.forEach((thumb) => {
+    thumb.addEventListener("click", () => {
+      const nextSrc = thumb.dataset.gallerySrc;
+      const nextAlt = thumb.dataset.galleryAlt || "";
+      const nextLabel = thumb.dataset.galleryLabel || "";
+      mainImage.src = nextSrc;
+      mainImage.alt = nextAlt;
+      if (chip) chip.textContent = nextLabel;
+      zoomButton.dataset.src = nextSrc;
+      zoomButton.dataset.caption = "Meta Ad Performance dashboard — " + nextLabel + " · dynamic measure set to Engagements";
+      zoomButton.setAttribute("aria-label", "Enlarge " + nextLabel + " dashboard screenshot");
+      thumbs.forEach((item) => {
+        const isActive = item === thumb;
+        item.classList.toggle("is-active", isActive);
+        item.setAttribute("aria-pressed", String(isActive));
+      });
+    });
+  });
+});
+
+const lightbox = document.getElementById("lightbox");
+if (lightbox) {
+  const lightboxImage = document.getElementById("lightbox-img");
+  const lightboxCaption = document.getElementById("lightbox-caption");
+  const closeButton = lightbox.querySelector(".lightbox-close");
+
+  const closeLightbox = () => {
+    if (lightbox.open) lightbox.close();
+  };
+
+  document.querySelectorAll("[data-lightbox]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const innerImage = trigger.querySelector("img");
+      lightboxImage.src = trigger.dataset.src || (innerImage ? innerImage.src : "");
+      lightboxImage.alt = innerImage ? innerImage.alt : "";
+      lightboxCaption.textContent = trigger.dataset.caption || "";
+      if (typeof lightbox.showModal === "function") {
+        lightbox.showModal();
+      } else {
+        lightbox.setAttribute("open", "");
+      }
+    });
+  });
+
+  if (closeButton) {
+    closeButton.addEventListener("click", closeLightbox);
+  }
+
+  lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) closeLightbox();
+  });
+
+  lightbox.addEventListener("close", () => {
+    lightboxImage.removeAttribute("src");
+  });
+}
