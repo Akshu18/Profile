@@ -846,8 +846,8 @@ h3 {
 }
 
 .project-tags {
-  justify-content: flex-end;
-  max-width: 340px;
+  justify-content: flex-start;
+  max-width: 100%;
   padding-top: 4px;
 }
 
@@ -1760,10 +1760,6 @@ h3 {
 
   .contact-actions {
     justify-items: start;
-  }
-
-  .project-tags {
-    justify-content: flex-start;
   }
 
   .project-body {
